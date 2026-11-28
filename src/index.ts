@@ -108,10 +108,12 @@ export const convertCircuitJsonToPickAndPlaceRows = (
 
       const designator = source_component.name ?? element.pcb_component_id
       const placementPosition = element.footprint_origin ?? element.center
+      const rawMidX = placementPosition.x
+      const rawMidY = placementPosition.y * (opts.flip_y_axis ? -1 : 1)
       rows.push({
         designator,
-        mid_x: placementPosition.x,
-        mid_y: placementPosition.y * (opts.flip_y_axis ? -1 : 1),
+        mid_x: rawMidX === 0 ? 0 : rawMidX,
+        mid_y: rawMidY === 0 ? 0 : rawMidY,
         layer: element.layer,
         rotation: getPickAndPlaceRotation(element, designator, opts),
       })
@@ -124,15 +126,24 @@ export const convertCircuitJsonToPickAndPlaceCsv = (
   circuitJson: AnyCircuitElement[],
   opts: PickAndPlaceConversionOptions = {},
 ): string =>
-  Papa.unparse(
-    convertCircuitJsonToPickAndPlaceRows(circuitJson, opts).map((row) => ({
-      Designator: row.designator,
-      "Mid X": row.mid_x.toFixed(fixedDecimals),
-      "Mid Y": row.mid_y.toFixed(fixedDecimals),
-      Layer: row.layer,
-      Rotation: row.rotation,
-    })),
-  )
+  Papa.unparse([
+    ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"],
+    ...convertCircuitJsonToPickAndPlaceRows(circuitJson, opts).map((row) => {
+      const formattedMidX = row.mid_x
+        .toFixed(fixedDecimals)
+        .replace(/^-0(\.0+)?$/, "0$1")
+      const formattedMidY = row.mid_y
+        .toFixed(fixedDecimals)
+        .replace(/^-0(\.0+)?$/, "0$1")
+      return [
+        row.designator,
+        formattedMidX,
+        formattedMidY,
+        row.layer,
+        row.rotation,
+      ]
+    }),
+  ])
 
 export {
   populatePartOrientationMetadata,
