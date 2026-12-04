@@ -18,22 +18,25 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.2",
-    "@tscircuit/soup-util": "^0.0.38",
     "@types/bun": "1.2.22",
     "@types/papaparse": "^5.3.14",
-    "circuit-json": "^0.0.534",
+    "circuit-json": "0.0.564",
     "tscircuit": "^0.0.3030",
     "tsup": "^8.3.0",
-    "@tscircuit/circuit-json-util": "^0.0.120",
+    "@tscircuit/circuit-json-util": "https://pkg.pr.new/@tscircuit/circuit-json-util@96da9f32598d05d458614f323978c7acb5c9add5",
     "typescript": "^5.9.3"
   },
   "peerDependencies": {
-    "@tscircuit/soup-util": "*",
     "circuit-json": "*",
     "typescript": "*",
     "@tscircuit/circuit-json-util": "*"
   },
   "dependencies": {
     "papaparse": "^5.4.1"
+  },
+  "overrides": {
+    "circuit-json": "0.0.564",
+    "@tscircuit/circuit-json-util": "https://pkg.pr.new/@tscircuit/circuit-json-util@96da9f32598d05d458614f323978c7acb5c9add5",
+    "@tscircuit/checks": "0.0.264"
   }
 }

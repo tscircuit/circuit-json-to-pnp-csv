@@ -32,11 +32,12 @@ jobs:
       - name: Test packed install with current Circuit JSON
         run: |
           bun run build
+          pnputil_preview=$(bun -e 'console.log(require("./package.json").devDependencies["@tscircuit/circuit-json-util"])')
           consumer_dir=$(mktemp -d)
           npm pack --pack-destination "$consumer_dir"
           cp tests/assets/nine-key-keyboard.json "$consumer_dir/circuit.json"
           cd "$consumer_dir"
-          npm install ./circuit-json-to-pnp-csv-*.tgz circuit-json@0.0.520 @tscircuit/circuit-json-util@0.0.120
+          npm install ./circuit-json-to-pnp-csv-*.tgz circuit-json@0.0.564 "$pnputil_preview"
           node --input-type=module <<'JS'
           import assert from "node:assert/strict"
           import { readFileSync } from "node:fs"
