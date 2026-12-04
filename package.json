@@ -24,7 +24,10 @@
     "tscircuit": "^0.0.3030",
     "tsup": "^8.3.0",
     "@tscircuit/circuit-json-util": "https://pkg.pr.new/@tscircuit/circuit-json-util@96da9f32598d05d458614f323978c7acb5c9add5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "circuit-json-to-gltf": "0.0.151",
+    "poppygl": "0.0.37",
+    "@resvg/resvg-js": "2.6.2"
   },
   "peerDependencies": {
     "circuit-json": "*",
