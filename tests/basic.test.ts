@@ -3,6 +3,7 @@ import type {
   AnyCircuitElement,
   PcbComponent,
   SourceManuallyPlacedVia,
+  SourceSimpleFiducial,
   SourceSimpleTestPoint,
 } from "circuit-json"
 import {
@@ -139,6 +140,33 @@ describe("circuit-json-to-pnp-csv", () => {
 
     expect(rows.map((row) => row.designator)).toEqual(["R1", "C1"])
     expect(csv).not.toContain("TP1")
+  })
+
+  test("skips fiducials", () => {
+    const fiducial: SourceSimpleFiducial = {
+      type: "source_component",
+      ftype: "simple_fiducial",
+      source_component_id: "source_component_fiducial_1",
+      name: "FID1",
+    }
+    const fiducialPcbComponent: PcbComponent = {
+      type: "pcb_component",
+      pcb_component_id: "pcb_component_fiducial_1",
+      center: { x: 5, y: 5 },
+      layer: "top",
+      rotation: 0,
+      width: 1,
+      height: 1,
+      source_component_id: fiducial.source_component_id,
+      obstructs_within_bounds: true,
+    }
+    const circuitJson = [...sampleSoup, fiducial, fiducialPcbComponent]
+
+    const rows = convertCircuitJsonToPickAndPlaceRows(circuitJson)
+    const csv = convertCircuitJsonToPickAndPlaceCsv(circuitJson)
+
+    expect(rows.map((row) => row.designator)).toEqual(["R1", "C1"])
+    expect(csv).not.toContain("FID1")
   })
 
   test("convertCircuitJsonToPickAndPlaceRows with flip_y_axis option", () => {

@@ -3,6 +3,7 @@ import type { AnyCircuitElement, PcbComponent } from "circuit-json"
 import {
   convertCircuitJsonToPickAndPlaceCsv,
   convertCircuitJsonToPickAndPlaceRows,
+  populatePartOrientationMetadata,
   type PickAndPlaceRotationWarning,
 } from "../src"
 
@@ -134,5 +135,29 @@ test("generic conversion and excluded components do not report missing metadata"
       requireSupplierRotation: true,
     }),
   ).toEqual([])
+  const fiducial = circuit()
+  fiducial[0] = {
+    ...fiducial[0],
+    ftype: "simple_fiducial",
+  } as AnyCircuitElement
+  expect(
+    convertCircuitJsonToPickAndPlaceRows(fiducial, {
+      supplier: "jlcpcb",
+      requireSupplierRotation: true,
+    }),
+  ).toEqual([])
   expect(warnings).toEqual([])
+})
+
+test("populatePartOrientationMetadata skips fiducials without requiring supplier orientation", async () => {
+  const fiducial = circuit()
+  fiducial[0] = {
+    ...fiducial[0],
+    ftype: "simple_fiducial",
+  } as AnyCircuitElement
+  const prepared = await populatePartOrientationMetadata(fiducial, {
+    supplier: "jlcpcb",
+    partsEngineDisabled: true,
+  })
+  expect(prepared).toEqual(fiducial)
 })

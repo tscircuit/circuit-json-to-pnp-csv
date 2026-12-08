@@ -77,7 +77,12 @@ export const populatePartOrientationMetadata = async (
   for (const component of prepared) {
     if (component.type !== "pcb_component" || component.do_not_place) continue
     const source = sources.get(component.source_component_id)
-    if (!source || source.ftype === "simple_test_point") continue
+    if (
+      !source ||
+      source.ftype === "simple_test_point" ||
+      source.ftype === "simple_fiducial"
+    )
+      continue
     const suppliers = platform.supplier
       ? [platform.supplier]
       : (Object.keys(source.supplier_part_numbers ?? {}) as SupplierName[])

@@ -102,7 +102,11 @@ export const convertCircuitJsonToPickAndPlaceRows = (
         element.source_component_id,
       )
       if (!source_component) continue
-      if (source_component.ftype === "simple_test_point") continue
+      if (
+        source_component.ftype === "simple_test_point" ||
+        source_component.ftype === "simple_fiducial"
+      )
+        continue
 
       if (isBareMountingHole(circuitJson, source_component, element)) continue
 
