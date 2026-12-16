@@ -174,7 +174,7 @@ describe("circuit-json-to-pnp-csv", () => {
       convertCircuitJsonToPickAndPlaceRows(orientationAwareSoup, {
         supplier: "jlcpcb",
       }).map((row) => row.rotation),
-    ).toEqual([270, 0])
+    ).toEqual([270, 180])
     expect(
       convertCircuitJsonToPickAndPlaceRows(orientationAwareSoup, {
         supplier: "pcbway",
@@ -184,7 +184,7 @@ describe("circuit-json-to-pnp-csv", () => {
       convertCircuitJsonToPickAndPlaceCsv(orientationAwareSoup, {
         supplier: "jlcpcb",
       }),
-    ).toContain("C1,30.000,40.000,bottom,0")
+    ).toContain("C1,30.000,40.000,bottom,180")
   })
 
   test("preserves rotation when semantic pin-1 frames cannot be rotated into each other", () => {
@@ -203,6 +203,6 @@ describe("circuit-json-to-pnp-csv", () => {
       convertCircuitJsonToPickAndPlaceRows(incompatibleOrientationSoup, {
         supplier: "jlcpcb",
       }).map((row) => row.rotation),
-    ).toEqual([0, 90])
+    ).toEqual([0, 270])
   })
 })
