@@ -3,16 +3,11 @@
     "type": "pcb_plated_hole",
     "pcb_plated_hole_id": "supplier_pad_2",
     "pcb_component_id": "supplier_jst_ph",
-    "port_hints": [
-      "pin2"
-    ],
+    "port_hints": ["pin2"],
     "x": 0.999998,
     "y": -0.550037,
     "shape": "circle",
-    "layers": [
-      "top",
-      "bottom"
-    ],
+    "layers": ["top", "bottom"],
     "outer_diameter": 1.5999968,
     "hole_diameter": 0.999998
   },
@@ -20,16 +15,11 @@
     "type": "pcb_plated_hole",
     "pcb_plated_hole_id": "supplier_pad_1",
     "pcb_component_id": "supplier_jst_ph",
-    "port_hints": [
-      "pin1"
-    ],
+    "port_hints": ["pin1"],
     "x": 2.999994,
     "y": -0.550037,
     "shape": "circle",
-    "layers": [
-      "top",
-      "bottom"
-    ],
+    "layers": ["top", "bottom"],
     "outer_diameter": 1.5999968,
     "hole_diameter": 0.999998
   },
@@ -37,16 +27,11 @@
     "type": "pcb_plated_hole",
     "pcb_plated_hole_id": "supplier_pad_3",
     "pcb_component_id": "supplier_jst_ph",
-    "port_hints": [
-      "pin3"
-    ],
+    "port_hints": ["pin3"],
     "x": -0.999998,
     "y": -0.550037,
     "shape": "circle",
-    "layers": [
-      "top",
-      "bottom"
-    ],
+    "layers": ["top", "bottom"],
     "outer_diameter": 1.5999968,
     "hole_diameter": 0.999998
   },
@@ -54,16 +39,11 @@
     "type": "pcb_plated_hole",
     "pcb_plated_hole_id": "supplier_pad_4",
     "pcb_component_id": "supplier_jst_ph",
-    "port_hints": [
-      "pin4"
-    ],
+    "port_hints": ["pin4"],
     "x": -2.999994,
     "y": -0.550037,
     "shape": "circle",
-    "layers": [
-      "top",
-      "bottom"
-    ],
+    "layers": ["top", "bottom"],
     "outer_diameter": 1.5999968,
     "hole_diameter": 0.999998
   }

@@ -31,6 +31,12 @@ export interface PickAndPlaceRotationWarning {
 export interface PickAndPlaceConversionOptions {
   flip_y_axis?: boolean
   /**
+   * Mirror bottom-side PCB rotations across the Y-axis (`(360 - rotation) % 360`)
+   * so top-view mirrored angles match bottom-up SMT placement conventions.
+   * Defaults to `true` when `supplier === "jlcpcb"`, otherwise `false`.
+   */
+  mirror_bottom_rotation?: boolean
+  /**
    * Adjust component rotations from the authored footprint's pin-1 frame to
    * the selected supplier footprint's pin-1 frame when both are available.
    */
@@ -46,13 +52,25 @@ const fixedDecimals = 3
 const normalizeRotation = (rotation: number): number =>
   ((rotation % 360) + 360) % 360
 
+const getSideAdjustedPcbRotation = (
+  pcbComponent: PcbComponent,
+  opts: PickAndPlaceConversionOptions,
+): number => {
+  const mirrorBottom = opts.mirror_bottom_rotation ?? opts.supplier === "jlcpcb"
+  if (mirrorBottom && pcbComponent.layer === "bottom") {
+    return normalizeRotation(360 - pcbComponent.rotation)
+  }
+  return pcbComponent.rotation
+}
+
 const getPickAndPlaceRotation = (
   pcbComponent: PcbComponent,
   designator: string,
   opts: PickAndPlaceConversionOptions,
 ): number => {
+  const baseRotation = getSideAdjustedPcbRotation(pcbComponent, opts)
   const { supplier } = opts
-  if (!supplier) return pcbComponent.rotation
+  if (!supplier) return baseRotation
 
   const unresolved = (
     reason: PickAndPlaceRotationWarning["reason"],
@@ -68,7 +86,7 @@ const getPickAndPlaceRotation = (
     }
     if (opts.onRotationWarning) opts.onRotationWarning(warning)
     else console.warn(message)
-    return pcbComponent.rotation
+    return baseRotation
   }
 
   if (!pcbComponent.pin1_location) return unresolved("missing_pin1_location")
@@ -83,7 +101,7 @@ const getPickAndPlaceRotation = (
   if (rotationAdjustment === null)
     return unresolved("incompatible_pin1_locations")
 
-  return normalizeRotation(pcbComponent.rotation + rotationAdjustment)
+  return normalizeRotation(baseRotation + rotationAdjustment)
 }
 
 export const convertCircuitJsonToPickAndPlaceRows = (
