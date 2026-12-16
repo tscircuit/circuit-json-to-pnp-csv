@@ -6,9 +6,7 @@
     "name": "J1",
     "manufacturer_part_number": "B4B-PH-K-S(LF)(SN)",
     "supplier_part_numbers": {
-      "jlcpcb": [
-        "C131334"
-      ]
+      "jlcpcb": ["C131334"]
     },
     "source_group_id": "source_group_1"
   },
@@ -47,18 +45,10 @@
     "outer_diameter": 1.4,
     "hole_diameter": 0.75,
     "shape": "circle",
-    "port_hints": [
-      "unnamed_platedhole9",
-      "1"
-    ],
+    "port_hints": ["unnamed_platedhole9", "1"],
     "x": 17,
     "y": -7.65,
-    "layers": [
-      "top",
-      "bottom",
-      "inner1",
-      "inner2"
-    ],
+    "layers": ["top", "bottom", "inner1", "inner2"],
     "is_covered_with_solder_mask": false,
     "subcircuit_id": "subcircuit_source_group_10",
     "pcb_group_id": "pcb_group_1"
@@ -73,18 +63,10 @@
     "hole_width": 0.75,
     "hole_height": 0.75,
     "shape": "pill",
-    "port_hints": [
-      "unnamed_platedhole10",
-      "2"
-    ],
+    "port_hints": ["unnamed_platedhole10", "2"],
     "x": 17,
     "y": -5.65,
-    "layers": [
-      "top",
-      "bottom",
-      "inner1",
-      "inner2"
-    ],
+    "layers": ["top", "bottom", "inner1", "inner2"],
     "is_covered_with_solder_mask": false,
     "subcircuit_id": "subcircuit_source_group_10",
     "pcb_group_id": "pcb_group_1",
@@ -100,18 +82,10 @@
     "hole_width": 0.75,
     "hole_height": 0.75,
     "shape": "pill",
-    "port_hints": [
-      "unnamed_platedhole11",
-      "3"
-    ],
+    "port_hints": ["unnamed_platedhole11", "3"],
     "x": 17,
     "y": -3.6500000000000004,
-    "layers": [
-      "top",
-      "bottom",
-      "inner1",
-      "inner2"
-    ],
+    "layers": ["top", "bottom", "inner1", "inner2"],
     "is_covered_with_solder_mask": false,
     "subcircuit_id": "subcircuit_source_group_10",
     "pcb_group_id": "pcb_group_1",
@@ -127,18 +101,10 @@
     "hole_width": 0.75,
     "hole_height": 0.75,
     "shape": "pill",
-    "port_hints": [
-      "unnamed_platedhole12",
-      "4"
-    ],
+    "port_hints": ["unnamed_platedhole12", "4"],
     "x": 17,
     "y": -1.6500000000000004,
-    "layers": [
-      "top",
-      "bottom",
-      "inner1",
-      "inner2"
-    ],
+    "layers": ["top", "bottom", "inner1", "inner2"],
     "is_covered_with_solder_mask": false,
     "subcircuit_id": "subcircuit_source_group_10",
     "pcb_group_id": "pcb_group_1",
