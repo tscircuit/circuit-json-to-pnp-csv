@@ -1,9 +1,10 @@
 import { expect, spyOn, test } from "bun:test"
 import type { AnyCircuitElement, PcbComponent } from "circuit-json"
 import {
+  type PickAndPlaceRotationWarning,
   convertCircuitJsonToPickAndPlaceCsv,
   convertCircuitJsonToPickAndPlaceRows,
-  type PickAndPlaceRotationWarning,
+  populatePartOrientationMetadata,
 } from "../src"
 
 const circuit = (
@@ -135,4 +136,24 @@ test("generic conversion and excluded components do not report missing metadata"
     }),
   ).toEqual([])
   expect(warnings).toEqual([])
+})
+
+test("skips KiCad position exclusions before supplier preparation and validation", async () => {
+  const input = circuit({
+    metadata: {
+      kicad_footprint: { attributes: { exclude_from_pos_files: true } },
+    },
+  })
+
+  const prepared = await populatePartOrientationMetadata(input, {
+    partsEngineDisabled: true,
+  })
+
+  expect(prepared).toEqual(input)
+  expect(
+    convertCircuitJsonToPickAndPlaceRows(prepared, {
+      supplier: "jlcpcb",
+      requireSupplierRotation: true,
+    }),
+  ).toEqual([])
 })

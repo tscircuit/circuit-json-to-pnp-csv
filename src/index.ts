@@ -8,6 +8,7 @@ import {
 } from "circuit-json"
 import Papa from "papaparse"
 import { isBareMountingHole } from "./is-bare-mounting-hole"
+import { isExcludedFromPlacement } from "./is-excluded-from-placement"
 
 export interface PickAndPlaceRow {
   designator: string
@@ -96,7 +97,7 @@ export const convertCircuitJsonToPickAndPlaceRows = (
   const rows: PickAndPlaceRow[] = []
   for (const element of circuitJson) {
     if (element.type === "pcb_component") {
-      if (element.do_not_place) continue
+      if (isExcludedFromPlacement(element)) continue
 
       const source_component = su(circuitJson).source_component.get(
         element.source_component_id,

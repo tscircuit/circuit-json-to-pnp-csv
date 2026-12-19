@@ -111,6 +111,30 @@ describe("circuit-json-to-pnp-csv", () => {
     expect(rows.map((row) => row.designator)).toEqual(["R1"])
   })
 
+  test("respects KiCad position exclusions independently of BOM exclusions", () => {
+    const circuit = sampleSoup.map((element) => {
+      if (element.type !== "pcb_component") return element
+
+      const attributes =
+        element.pcb_component_id === "pcb_component_2"
+          ? { exclude_from_pos_files: true }
+          : { exclude_from_pos_files: false, exclude_from_bom: true }
+
+      return {
+        ...element,
+        do_not_place: false,
+        metadata: { kicad_footprint: { attributes } },
+      }
+    })
+
+    expect(convertCircuitJsonToPickAndPlaceRows(circuit)).toEqual([
+      { designator: "R1", mid_x: 10, mid_y: 20, layer: "top", rotation: 0 },
+    ])
+    expect(convertCircuitJsonToPickAndPlaceCsv(circuit)).toBe(
+      "Designator,Mid X,Mid Y,Layer,Rotation\r\nR1,10.000,20.000,top,0",
+    )
+  })
+
   test("skips testpoints", () => {
     const testPoint: SourceSimpleTestPoint = {
       type: "source_component",
