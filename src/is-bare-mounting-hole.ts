@@ -22,7 +22,9 @@ export const isBareMountingHole = (
     circuitJson.some(
       (element) =>
         element.type === "cad_component" &&
-        element.pcb_component_id === pcb.pcb_component_id &&
+        (element.pcb_component_id !== undefined
+          ? element.pcb_component_id === pcb.pcb_component_id
+          : element.source_component_id === source.source_component_id) &&
         (element.model_obj_url ||
           element.model_stl_url ||
           element.model_3mf_url ||
@@ -30,6 +32,8 @@ export const isBareMountingHole = (
           element.model_glb_url ||
           element.model_step_url ||
           element.model_wrl_url ||
+          element.model_asset?.url?.trim() ||
+          element.model_asset?.project_relative_path?.trim() ||
           element.model_jscad),
     )
   )
