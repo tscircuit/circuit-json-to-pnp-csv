@@ -121,6 +121,47 @@ const preservedCases: Array<
       },
     ],
   ],
+  [
+    "physical mounting hardware model_asset",
+    (circuit) => [
+      ...circuit,
+      {
+        type: "cad_component",
+        cad_component_id: "cad_mh1_asset",
+        source_component_id: "source_mh1",
+        anchor_alignment: "center_of_component_on_board_surface",
+        model_object_fit: "contain_within_bounds",
+        pcb_component_id: "pcb_mh1",
+        position: { x: -15.5, y: -15.5, z: 0 },
+        rotation: { x: 0, y: 0, z: 0 },
+        model_asset: {
+          project_relative_path: "models/m3-insert.step",
+          url: "https://example.com/m3-insert.step",
+          mimetype: "model/step",
+        },
+      },
+    ],
+  ],
+  [
+    "physical mounting hardware linked by source_component_id",
+    (circuit) => [
+      ...circuit,
+      {
+        type: "cad_component",
+        cad_component_id: "cad_mh1_source_only",
+        source_component_id: "source_mh1",
+        anchor_alignment: "center_of_component_on_board_surface",
+        model_object_fit: "contain_within_bounds",
+        position: { x: -15.5, y: -15.5, z: 0 },
+        rotation: { x: 0, y: 0, z: 0 },
+        model_asset: {
+          project_relative_path: "models/m3-standoff.glb",
+          url: "https://example.com/m3-standoff.glb",
+          mimetype: "model/gltf-binary",
+        },
+      },
+    ],
+  ],
 ]
 
 test.each(preservedCases)("preserves %s", async (_name, transform) => {
@@ -163,6 +204,37 @@ test("does not count pads belonging to another component as mounting-hole pads",
     },
   ]
   expect(await getRows(circuit)).toEqual([])
+})
+
+test("still excludes bare mounting hole when cad_component has no model or belongs to another component", async () => {
+  const withOtherModel: AnyCircuitElement[] = [
+    ...singleHole(),
+    {
+      type: "cad_component",
+      cad_component_id: "cad_other",
+      source_component_id: "source_mh1",
+      pcb_component_id: "pcb_other",
+      anchor_alignment: "center_of_component_on_board_surface",
+      model_object_fit: "contain_within_bounds",
+      position: { x: 0, y: 0, z: 0 },
+      model_asset: {
+        project_relative_path: "models/other.step",
+        url: "https://example.com/other.step",
+        mimetype: "model/step",
+      },
+    },
+    {
+      type: "cad_component",
+      cad_component_id: "cad_no_model",
+      source_component_id: "source_mh1",
+      pcb_component_id: "pcb_mh1",
+      anchor_alignment: "center_of_component_on_board_surface",
+      model_object_fit: "contain_within_bounds",
+      position: { x: -15.5, y: -15.5, z: 0 },
+      footprinter_string: "platedhole_d3.2mm",
+    },
+  ]
+  expect(await getRows(withOtherModel)).toEqual([])
 })
 
 test("does not warn or throw for mounting-hole supplier rotations", () => {
