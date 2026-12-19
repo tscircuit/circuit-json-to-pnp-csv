@@ -7,6 +7,7 @@ import {
   getRotationBetweenPcbPin1Locations,
   pcb_pin1_location,
 } from "circuit-json"
+import { isExcludedFromPlacement } from "./is-excluded-from-placement"
 
 /** Minimal parts-engine contract; compatible with a tscircuit platform config. */
 export interface PartOrientationOptions {
@@ -75,7 +76,9 @@ export const populatePartOrientationMetadata = async (
   const supplierLocations = new Map<string, Promise<PcbPin1Location | null>>()
   const errors: string[] = []
   for (const component of prepared) {
-    if (component.type !== "pcb_component" || component.do_not_place) continue
+    if (component.type !== "pcb_component") continue
+    if (isExcludedFromPlacement(component)) continue
+
     const source = sources.get(component.source_component_id)
     if (!source || source.ftype === "simple_test_point") continue
     const suppliers = platform.supplier

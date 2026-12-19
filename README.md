@@ -65,6 +65,10 @@ Converts Circuit JSON elements to an array of Pick'n'Place rows.
 
 Returns an array of `PickAndPlaceRow` objects.
 
+Both placement export and supplier orientation preparation skip KiCad footprints
+with `metadata.kicad_footprint.attributes.exclude_from_pos_files` set to `true`.
+The separate `exclude_from_bom` flag does not affect placement.
+
 ### `convertCircuitJsonToPickAndPlaceCsv(soup: AnyCircuitElement[]): string`
 
 Converts Circuit JSON elements directly to a CSV string.
