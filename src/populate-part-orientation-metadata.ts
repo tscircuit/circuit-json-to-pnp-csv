@@ -26,9 +26,14 @@ export interface PartOrientationOptions {
   platformFetch?: typeof fetch
 }
 
+type OrientationPad = Extract<
+  AnyCircuitElement,
+  { type: "pcb_smtpad" | "pcb_plated_hole" }
+>
+
 /** Recover the authored frame from placed pads without changing routed geometry. */
 const getLocalPin1Location = (
-  circuitJson: AnyCircuitElement[],
+  componentPads: OrientationPad[],
   component: PcbComponent,
 ): PcbPin1Location | null => {
   // Prebuilt JSON does not record the footprint's original layer. Without that
@@ -42,16 +47,11 @@ const getLocalPin1Location = (
     const y = point.y - component.center.y
     return { x: x * cos - y * sin, y: x * sin + y * cos }
   }
-  const pads = circuitJson.flatMap<AnyCircuitElement>((element) => {
-    if (
-      (element.type !== "pcb_smtpad" && element.type !== "pcb_plated_hole") ||
-      element.pcb_component_id !== component.pcb_component_id
-    )
-      return []
+  const pads = componentPads.map((element) => {
     if (element.type === "pcb_smtpad" && element.shape === "polygon") {
-      return [{ ...element, points: element.points.map(toLocal) }]
+      return { ...element, points: element.points.map(toLocal) }
     }
-    return [{ ...element, ...toLocal(element) }]
+    return { ...element, ...toLocal(element) }
   })
   return analyzePcbPin1Location(pads)
 }
@@ -65,13 +65,26 @@ export const populatePartOrientationMetadata = async (
   platform: PartOrientationOptions = {},
 ): Promise<AnyCircuitElement[]> => {
   const prepared = structuredClone(circuitJson)
-  const sources = new Map(
-    prepared.flatMap((element) =>
-      element.type === "source_component"
-        ? [[element.source_component_id, element] as const]
-        : [],
-    ),
-  )
+  const sources = new Map<
+    string,
+    Extract<AnyCircuitElement, { type: "source_component" }>
+  >()
+  const padsByComponent = new Map<string, OrientationPad[]>()
+  // A routed file may list pads before or after their owning component.
+  for (const element of prepared) {
+    if (element.type === "source_component") {
+      sources.set(element.source_component_id, element)
+    } else if (
+      element.type === "pcb_smtpad" ||
+      element.type === "pcb_plated_hole"
+    ) {
+      const id = element.pcb_component_id
+      if (id === undefined) continue
+      const pads = padsByComponent.get(id)
+      if (pads) pads.push(element)
+      else padsByComponent.set(id, [element])
+    }
+  }
   const supplierLocations = new Map<string, Promise<PcbPin1Location | null>>()
   const errors: string[] = []
   for (const component of prepared) {
@@ -88,7 +101,11 @@ export const populatePartOrientationMetadata = async (
       const label = `${source.name} (${supplier}:${partNumber})`
       let localLocation = component.pin1_location
       if (!localLocation) {
-        localLocation = getLocalPin1Location(prepared, component) ?? undefined
+        localLocation =
+          getLocalPin1Location(
+            padsByComponent.get(component.pcb_component_id) ?? [],
+            component,
+          ) ?? undefined
         if (localLocation) component.pin1_location = localLocation
       }
       const localResult = pcb_pin1_location.safeParse(localLocation)
