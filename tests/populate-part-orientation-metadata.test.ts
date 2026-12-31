@@ -345,3 +345,27 @@ test("reports non-JLCPCB lookup failures and deduplicates synchronous failures",
   expect(fetchPartCircuitJson).toHaveBeenCalledTimes(1)
   expect(original).toEqual(before)
 })
+
+test("skips blank supplier part candidates and trims the selected part number", async () => {
+  const original = circuit()
+  const source = original.find(
+    (element) => element.type === "source_component",
+  )!
+  if (source.type !== "source_component") throw new Error("missing source")
+  source.supplier_part_numbers = {
+    jlcpcb: ["", "   ", " C5378730 ", "OTHER"],
+  }
+  const fetchPartCircuitJson = mock(async () => supplierPads)
+  const prepared = await populatePartOrientationMetadata(
+    original,
+    withSupplier(fetchPartCircuitJson),
+  )
+  expect(fetchPartCircuitJson).toHaveBeenCalledWith({
+    supplierPartNumber: "C5378730",
+    platformFetch: undefined,
+  })
+  expect(fetchPartCircuitJson).toHaveBeenCalledTimes(1)
+  expect(pcb(prepared).supplier_pin1_location_map).toEqual({
+    jlcpcb: "bottomside_left",
+  })
+})

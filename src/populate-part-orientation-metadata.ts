@@ -82,8 +82,10 @@ export const populatePartOrientationMetadata = async (
       ? [platform.supplier]
       : (Object.keys(source.supplier_part_numbers ?? {}) as SupplierName[])
     for (const supplier of suppliers) {
-      // Match core: use the first candidate part number for each supplier.
-      const partNumber = source.supplier_part_numbers?.[supplier]?.[0]
+      // Match core: use the first non-empty candidate part number for each supplier.
+      const partNumber = source.supplier_part_numbers?.[supplier]
+        ?.map((candidate) => candidate.trim())
+        .find(Boolean)
       if (!partNumber) continue
       const label = `${source.name} (${supplier}:${partNumber})`
       let localLocation = component.pin1_location
