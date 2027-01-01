@@ -106,7 +106,10 @@ export const convertCircuitJsonToPickAndPlaceRows = (
 
       if (isBareMountingHole(circuitJson, source_component, element)) continue
 
-      const designator = source_component.name ?? element.pcb_component_id
+      // Match BOM export so placement and purchasing rows use the same key.
+      const designator = (
+        source_component.name ?? element.pcb_component_id
+      ).trim()
       const placementPosition = element.footprint_origin ?? element.center
       rows.push({
         designator,

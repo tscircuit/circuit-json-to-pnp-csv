@@ -65,6 +65,29 @@ describe("circuit-json-to-pnp-csv", () => {
     expect(csv).toBe(expectedCsv)
   })
 
+  test("placement IDs match trimmed BOM designators in rows, CSV and warnings", () => {
+    const input = structuredClone(sampleSoup)
+    const [first, , second] = input
+    if (
+      first?.type !== "source_component" ||
+      second?.type !== "source_component"
+    )
+      throw new Error("Expected source components")
+    first.name = "  R1\t"
+    second.name = "\nC1 "
+    const warnings: string[] = []
+    const rows = convertCircuitJsonToPickAndPlaceRows(input, {
+      supplier: "jlcpcb",
+      onRotationWarning: (warning) => warnings.push(warning.designator),
+    })
+    expect(rows.map((row) => row.designator)).toEqual(["R1", "C1"])
+    expect(warnings).toEqual(["R1", "C1"])
+    expect(convertCircuitJsonToPickAndPlaceCsv(input)).toBe(
+      convertCircuitJsonToPickAndPlaceCsv(sampleSoup),
+    )
+    expect(first.name).toBe("  R1\t")
+  })
+
   test("skips pcb components without source components", () => {
     const manuallyPlacedVia: SourceManuallyPlacedVia = {
       type: "source_manually_placed_via",
